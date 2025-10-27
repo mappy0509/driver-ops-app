@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>軽運送 業務管理アプリ (MVP)</title>
+    
+    <!-- Tailwind CSSを読み込み -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Google Fonts Noto Sans JP -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- 外部CSSファイル (style.css) を読み込み -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-50 font-sans">
+
+    <!-- メインコンテナ -->
+    <div id="app" class="container mx-auto max-w-lg p-4">
+
+        <!-- 0. ローディング画面 -->
+        <div id="view-loading" class="view-section fixed inset-0 bg-white/80 backdrop-blur-sm flex items-center justify-center z-50">
+            <div class="text-center">
+                <svg class="animate-spin h-12 w-12 text-blue-600 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                <p class="mt-4 text-lg font-semibold text-gray-700">処理中...</p>
+            </div>
+        </div>
+
+        <!-- 1. ログイン画面 -->
+        <div id="view-login" class="view-section bg-white p-6 rounded-xl shadow-lg">
+            <h2 class="text-2xl font-bold text-center mb-6 text-gray-800">ログイン</h2>
+            <form id="login-form">
+                <div class="mb-4">
+                    <label for="login-email" class="block text-sm font-medium text-gray-700 mb-1">メールアドレス</label>
+                    <input type="email" id="login-email" class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" value="driver@example.com" required>
+                </div>
+                <div class="mb-6">
+                    <label for="login-password" class="block text-sm font-medium text-gray-700 mb-1">パスワード</label>
+                    <input type="password" id="login-password" class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" value="password" required>
+                </div>
+                <button type="submit" class="w-full bg-indigo-600 text-white py-2 px-4 rounded-lg font-semibold hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                    ログイン
+                </button>
+            </form>
+            <p class="text-center text-sm text-gray-600 mt-4">
+                アカウントをお持ちでないですか？ 
+                <button id="show-register" class="text-indigo-600 hover:underline">新規登録</button>
+            </p>
+        </div>
+
+        <!-- 2. 新規登録画面 -->
+        <div id="view-register" class="view-section bg-white p-6 rounded-xl shadow-lg">
+            <h2 class="text-2xl font-bold text-center mb-6 text-gray-800">新規登録</h2>
+            <form id="register-form">
+                <div class="mb-4">
+                    <label for="register-email" class="block text-sm font-medium text-gray-700 mb-1">メールアドレス</label>
+                    <input type="email" id="register-email" class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" required>
+                </div>
+                <div class="mb-4">
+                    <label for="register-password" class="block text-sm font-medium text-gray-700 mb-1">パスワード (6文字以上)</label>
+                    <input type="password" id="register-password" class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" required>
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 text-white py-2 px-4 rounded-lg font-semibold hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">
+                    登録
+                </button>
+            </form>
+            <p class="text-center text-sm text-gray-600 mt-4">
+                すでにアカウントをお持ちですか？ 
+                <button id="show-login" class="text-indigo-600 hover:underline">ログイン</button>
+            </p>
+        </div>
+
+        <!-- 3. ドライバー用ダッシュボード -->
+        <div id="view-driver-dashboard" class="view-section space-y-5">
+            <div class="bg-white p-5 rounded-xl shadow-lg flex justify-between items-center border-b-4 border-indigo-500">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">ドライバーメニュー</h2>
+                    <p id="user-email" class="text-sm text-gray-600">driver@example.com</p>
+                    <p id="user-id-display" class="text-xs text-gray-500 break-all">UserID: dummy-user-id-12345</p>
+                </div>
+                <button id="logout-button" class="bg-red-500 text-white p-2 rounded-lg text-sm font-medium hover:bg-red-600 shadow-md">
+                    <i class="fas fa-sign-out-alt mr-1"></i>ログアウト
+                </button>
+            </div>
+
+            <!-- メニュー -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <button id="show-tenko-start" class="bg-indigo-600 text-white p-6 rounded-xl shadow-lg text-center flex flex-col items-center justify-center hover:bg-indigo-700 transition duration-300 transform hover:scale-105">
+                    <i class="fas fa-play-circle text-4xl mb-2"></i>
+                    <span class="text-lg font-semibold">業務開始<br>点呼</span>
+                </button>
+                <button id="show-tenko-end" class="bg-orange-500 text-white p-6 rounded-xl shadow-lg text-center flex flex-col items-center justify-center hover:bg-orange-600 transition duration-300 transform hover:scale-105">
+                    <i class="fas fa-stop-circle text-4xl mb-2"></i>
+                    <span class="text-lg font-semibold">業務終了<br>点呼</span>
+                </button>
+                <button id="show-nippo" class="bg-emerald-600 text-white p-6 rounded-xl shadow-lg text-center col-span-1 md:col-span-2 flex flex-col items-center justify-center hover:bg-emerald-700 transition duration-300 transform hover:scale-105">
+                    <i class="fas fa-clipboard-list text-4xl mb-2"></i>
+                    <span class="text-lg font-semibold">日報 提出</span>
+                </button>
+            </div>
+
+            <!-- 管理者画面への切り替えボタン (開発用) -->
+            <button id="show-admin" class="w-full bg-gray-700 text-white py-3 px-4 rounded-lg font-semibold hover:bg-gray-800 shadow-md mt-4">
+                <i class="fas fa-user-shield mr-2"></i>管理者ダッシュボードへ (開発用)
+            </button>
+        </div>
+        
+        <!-- 4. 点呼フォーム -->
+        <div id="view-tenko-form" class="view-section bg-white p-6 rounded-xl shadow-lg">
+            <h2 id="tenko-title" class="text-2xl font-bold text-center mb-6 text-gray-800">点呼フォーム</h2>
+            <form id="tenko-form">
+                <input type="hidden" id="tenko-type">
+                <div class="mb-4">
+                    <label for="tenko-image" class="block text-sm font-medium text-gray-700 mb-1">アルコールチェッカーの写真</label>
+                    <input type="file" id="tenko-image" accept="image/*" capture="environment" class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" required>
+                    <img id="image-preview" src="" class="mt-4 rounded-lg max-h-60 w-auto object-cover mx-auto hidden border border-gray-200">
+                </div>
+                <button type="submit" class="w-full bg-indigo-600 text-white py-2 px-4 rounded-lg font-semibold hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 shadow-md">
+                    <i class="fas fa-paper-plane mr-2"></i>提出する
+                </button>
+                <button type="button" class="back-to-driver w-full bg-gray-200 text-gray-700 py-2 px-4 rounded-lg font-semibold hover:bg-gray-300 mt-3 shadow-md">
+                    <i class="fas fa-arrow-left mr-2"></i>戻る
+                </button>
+            </form>
+        </div>
+
+        <!-- 5. 日報フォーム -->
+        <div id="view-nippo-form" class="view-section bg-white p-6 rounded-xl shadow-lg">
+            <h2 class="text-2xl font-bold text-center mb-6 text-gray-800">日報フォーム</h2>
+            <form id="nippo-form">
+                <div class="mb-4">
+                    <label for="nippo-mileage" class="block text-sm font-medium text-gray-700 mb-1">走行距離 (km)</label>
+                    <input type="number" id="nippo-mileage" class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" placeholder="120" required>
+                </div>
+                <div class="mb-4">
+                    <label for="nippo-packages" class="block text-sm font-medium text-gray-700 mb-1">荷物個数</label>
+                    <input type="number" id="nippo-packages" class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" placeholder="80" required>
+                </div>
+                <div class="mb-4">
+                    <label for="nippo-break" class="block text-sm font-medium text-gray-700 mb-1">休憩時間 (時間)</label>
+                    <input type="number" step="0.1" id="nippo-break" class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" placeholder="1.0" required>
+                </div>
+                <div class="mb-4">
+                    <label for="nippo-notes" class="block text-sm font-medium text-gray-700 mb-1">その他（任意）</label>
+                    <textarea id="nippo-notes" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" placeholder="特記事項なし"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 text-white py-2 px-4 rounded-lg font-semibold hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 shadow-md">
+                    <i class="fas fa-check-circle mr-2"></i>提出する
+                </button>
+                <button type="button" class="back-to-driver w-full bg-gray-200 text-gray-700 py-2 px-4 rounded-lg font-semibold hover:bg-gray-300 mt-3 shadow-md">
+                    <i class="fas fa-arrow-left mr-2"></i>戻る
+                </button>
+            </form>
+        </div>
+
+        <!-- 6. 管理者ダッシュボード -->
+        <div id="view-admin-dashboard" class="view-section space-y-5">
+            <div class="bg-white p-5 rounded-xl shadow-lg border-b-4 border-gray-700">
+                <h2 class="text-2xl font-bold text-gray-800">管理者ダッシュボード</h2>
+                <button id="show-driver" class="w-full bg-indigo-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-indigo-700 shadow-md mt-4">
+                    <i class="fas fa-truck-moving mr-2"></i>ドライバーメニューへ
+                </button>
+            </div>
+            
+            <!-- 点呼一覧 -->
+            <div class="bg-white p-5 rounded-xl shadow-lg">
+                <h3 class="text-lg font-semibold mb-3 text-gray-700 border-b pb-2">点呼 提出一覧</h3>
+                <div id="tenko-list" class="space-y-3 max-h-96 overflow-y-auto">
+                    <!-- ダミーデータがここに入る -->
+                </div>
+            </div>
+
+            <!-- 日報一覧 -->
+            <div class="bg-white p-5 rounded-xl shadow-lg">
+                <h3 class="text-lg font-semibold mb-3 text-gray-700 border-b pb-2">日報 提出一覧</h3>
+                <div id="nippo-list" class="space-y-3 max-h-96 overflow-y-auto">
+                    <!-- ダミーデータがここに入る -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. メッセージ表示エリア -->
+        <div id="message-toast" class="fixed bottom-4 right-4 p-4 rounded-lg shadow-lg text-white transition-all duration-300 opacity-0 translate-y-4 hidden">
+        </div>
+    </div>
+
+    <!-- 
+        外部JavaScriptファイル (script.js) を読み込み
+        type="module" を指定
+    -->
+    <script type="module" src="script.js"></script>
+</body>
+</html>
+

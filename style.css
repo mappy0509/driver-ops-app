@@ -1,0 +1,9 @@
+/* デフォルトでセクションを非表示 */
+.view-section {
+    display: none;
+}
+
+/* カスタムフォント（Google Fonts - Noto Sans JP） */
+body {
+    font-family: 'Noto Sans JP', sans-serif;
+}
